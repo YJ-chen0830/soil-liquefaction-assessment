@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>土壤液化評估 | Soil Liquefaction Potential Assessment</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;--okbg:#e9f6ee;--okbd:#7cb68d;--ngbg:#fdeceb;--ngbd:#d9857b;--warnbg:#fff4dd;--warnbd:#d4a74d;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .subsec{font-size:11px;color:#666;margin-top:2px;}
+  .note{font-size:11.5px;color:#666;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  .ok{color:#1a7d3a;font-weight:700;}
+  .ng{color:#c0392b;font-weight:700;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;margin-left:6px;}
+  .badge.ok{background:var(--okbg);border:1px solid var(--okbd);}
+  .badge.ng{background:var(--ngbg);border:1px solid var(--ngbd);}
+  .warn{margin-top:12px;background:var(--warnbg);border:1px solid var(--warnbd);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#6b4d14;}
+  .muted{color:#777;font-weight:500;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note,.warn{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    .badge{border:1px solid #666!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="sla">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>土壤液化評估</h1>
+  <span>依簡化 Seed-Idriss 法（SPT-N 基準）評估土壤液化安全係數</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="SLA-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('sla-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-sla-r" onclick="switchMobTab('sla-r',this)">📊 計算結果</button>
+</div>
+<div class="grid">
+  <div class="card mob-active" data-tab="sla-in">
+    <h2>輸入參數</h2>
+
+    <div class="sec">地層與地下水</div>
+    <div class="row2">
+      <div><label>評估深度 z (m)</label><input id="sla-z" type="number" value="5" step="0.1" min="0.1"></div>
+      <div><label>地下水位深度 zw (m)</label><input id="sla-zw" type="number" value="2" step="0.1" min="0"></div>
+    </div>
+    <div class="row2">
+      <div><label>地下水位以上單位重 γ_above (kN/m³)</label><input id="sla-gamma-above" type="number" value="18" step="0.1" min="1"></div>
+      <div><label>地下水位以下單位重 γ_below (kN/m³)</label><input id="sla-gamma-below" type="number" value="19" step="0.1" min="1"></div>
+    </div>
+
+    <div class="sec">地震與 SPT</div>
+    <div class="row2">
+      <div><label>設計地表加速度 amax/g</label><input id="sla-amax" type="number" value="0.24" step="0.01" min="0"></div>
+      <div><label>實測 SPT 貫入數 N_measured (blows/ft)</label><input id="sla-n" type="number" value="15" step="1" min="0"></div>
+    </div>
+    <div class="row2">
+      <div><label>地震矩震級 Mw</label><input id="sla-mw" type="number" value="7.5" step="0.1" min="0"></div>
+      <div><label>大氣壓 Pa (kPa，固定常數)</label><input id="sla-pa" type="number" value="101.3" step="0.1" disabled></div>
+    </div>
+
+    <div class="sec">固定假設</div>
+    <div class="subsec">γw = 9.81 kN/m³；CE = CB = CR = CS = 1.0</div>
+
+    <button class="calc-btn" onclick="calcSLA()">計算土壤液化安全係數</button>
+    <div class="note">請依當地耐震設計規範查取設計地表加速度。本工具採簡化 Seed-Idriss / NCEER 1997 共識之 SPT 基準篩選流程，僅供初步液化篩選評估；實務仍應依現地試驗、細粒料含量修正與完整地工判釋辦理。</div>
+  </div>
+  <div class="card" data-tab="sla-r">
+    <h2>計算結果</h2>
+    <div id="sla-result"><p style="color:#888">尚未計算</p></div>
+    <div id="sla-warning"></div>
+    <details class="proc" id="sla-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="sla-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('土壤液化評估計算書'); }); }
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function f1(x){return Number(x).toFixed(1);}
+function f2(x){return Number(x).toFixed(2);}
+function f3(x){return Number(x).toFixed(3);}
+function f4(x){return Number(x).toFixed(4);}
+function escapeHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function badge(ok){
+  return '<span class="badge '+(ok?'ok':'ng')+'">'+(ok?'OK':'NG')+'</span>';
+}
+
+function calcSLA(){
+  var z=v('sla-z');
+  var zw=v('sla-zw');
+  var gammaAbove=v('sla-gamma-above');
+  var gammaBelow=v('sla-gamma-below');
+  var amax=v('sla-amax');
+  var nMeasured=v('sla-n');
+  var mw=v('sla-mw');
+  var pa=101.3;
+  var gammaW=9.81;
+  var ce=1.0, cb=1.0, cr=1.0, cs=1.0;
+
+  var warnings=[];
+  var issues=[];
+  if(z<=0){issues.push('評估深度 z 必須大於 0。');}
+  if(zw<0){issues.push('地下水位深度 zw 不可小於 0。');}
+  if(gammaAbove<=0||gammaBelow<=0){issues.push('單位重必須為正值。');}
+  if(mw<=0){issues.push('Mw 必須大於 0。');}
+  if(amax<0){issues.push('amax/g 不可為負值。');}
+  if(nMeasured<0){issues.push('SPT 貫入數不可為負值。');}
+
+  var sigmaV=0;
+  if(z<=zw){
+    sigmaV=gammaAbove*z;
+  }else{
+    sigmaV=gammaAbove*zw+gammaBelow*(z-zw);
+  }
+
+  var u=z>zw?gammaW*(z-zw):0;
+  var sigmaVe=sigmaV-u;
+  if(sigmaVe<=0){issues.push('有效覆土應力 σv\' ≤ 0，無法進行 CSR / Cn 計算。請檢查地下水位、深度與單位重。');}
+
+  var rd=null;
+  var rdFormula='';
+  if(z<=9.15){
+    rd=1.0-0.00765*z;
+    rdFormula='rd = 1.0 − 0.00765×z';
+  }else if(z<=23){
+    rd=1.174-0.0267*z;
+    rdFormula='rd = 1.174 − 0.0267×z';
+  }else{
+    warnings.push('超出簡化公式適用深度，應採進階分析。');
+  }
+
+  var csr=null;
+  if(rd!==null && sigmaVe>0){
+    csr=0.65*amax*(sigmaV/sigmaVe)*rd;
+  }
+
+  var cn=null;
+  var cnRaw=null;
+  var n160=null;
+  if(sigmaVe>0){
+    cnRaw=Math.sqrt(pa/sigmaVe);
+    cn=Math.min(cnRaw,1.7);
+    n160=cn*nMeasured*ce*cb*cr*cs;
+  }
+
+  var crr75=null;
+  var crr75Text='';
+  var denseLayer=false;
+  if(n160!==null){
+    if(n160>=30){
+      denseLayer=true;
+      crr75Text='N1_60≥30，判定為不液化（緻密土層）';
+    }else{
+      crr75=1/(34-n160)+n160/135+50/Math.pow(10*n160+45,2)-1/200;
+      crr75Text='採 Seed et al. (1985) 簡化式';
+      if(crr75<=0){warnings.push('CRR7.5 計算結果不大於 0，請檢查輸入條件。');}
+    }
+  }
+
+  var msf=Math.pow(mw/7.5,-2.56);
+  var crr=null;
+  if(denseLayer){
+    crr=Infinity;
+  }else if(crr75!==null){
+    crr=crr75*msf;
+  }
+
+  var fs=null;
+  var fsText='';
+  var fsOk=false;
+  if(denseLayer){
+    fs=Infinity;
+    fsText='N1_60≥30，依本簡化法視為不液化，FS 視為足夠大';
+    fsOk=true;
+  }else if(crr!==null && csr!==null){
+    if(csr<=0){
+      warnings.push('CSR ≤ 0，結果不具代表性。');
+    }else{
+      fs=crr/csr;
+      fsOk=fs>=1.2;
+      fsText='FS_liq = CRR / CSR';
+    }
+  }
+
+  var resultHtml='<table><tr><th>項目</th><th>數值</th></tr>';
+  resultHtml+='<tr><td>總覆土應力 σv</td><td>'+f2(sigmaV)+' kPa</td></tr>';
+  resultHtml+='<tr><td>孔隙水壓 u</td><td>'+f2(u)+' kPa</td></tr>';
+  resultHtml+='<tr><td>有效覆土應力 σv\'</td><td>'+(sigmaVe>0?f2(sigmaVe)+' kPa':'<span class="ng">'+f2(sigmaVe)+' kPa</span>')+'</td></tr>';
+  resultHtml+='<tr><td>應力折減係數 rd</td><td>'+(rd!==null?f4(rd):'<span class="ng">超出 23m 適用範圍</span>')+'</td></tr>';
+  resultHtml+='<tr><td>循環應力比 CSR</td><td>'+(csr!==null?f4(csr):'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='<tr><td>覆土修正係數 Cn</td><td>'+(cn!==null?f4(cn)+' <span class="muted">(原始 '+f4(cnRaw)+(cnRaw>1.7?'，上限控制 1.7':'')+')</span>':'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='<tr><td>修正 SPT 值 N1_60</td><td>'+(n160!==null?f3(n160):'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='<tr><td>CRR7.5</td><td>'+(denseLayer?'<span class="ok">N1_60≥30，視為不液化</span>':crr75!==null?f4(crr75):'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='<tr><td>地震規模修正因子 MSF</td><td>'+f4(msf)+'</td></tr>';
+  resultHtml+='<tr><td>修正後 CRR</td><td>'+(denseLayer?'<span class="ok">視為足夠大</span>':crr!==null?f4(crr):'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='<tr><td>液化安全係數 FS_liq（需≥1.2）</td><td>'+(denseLayer?'<span class="ok">不液化</span>'+badge(true):fs!==null?f3(fs)+badge(fsOk):'<span class="muted">無法計算</span>')+'</td></tr>';
+  resultHtml+='</table>';
+
+  if(denseLayer){
+    resultHtml+='<div class="warn">N1_60 ≥ 30，依本工具所採簡化 SPT 基準程序判定為緻密土層，通常視為不液化；正式工程仍應結合土層組成與專業判釋。</div>';
+  }
+
+  if(fs!==null && fs!==Infinity){
+    resultHtml+='<div class="warn">最終判定：FS_liq '+(fsOk?'≥ 1.2，屬 OK（不液化）':'< 1.2，屬 NG（可能液化）')+'。</div>';
+  }
+
+  var warningHtml='';
+  var allWarnings=issues.concat(warnings);
+  if(allWarnings.length){
+    warningHtml='<div class="warn">'+allWarnings.map(function(x){return '• '+escapeHtml(x);}).join('<br>')+'</div>';
+  }
+
+  document.getElementById('sla-result').innerHTML=resultHtml;
+  document.getElementById('sla-warning').innerHTML=warningHtml;
+
+  var p='';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  p+='  土壤液化評估計算過程（Simplified Seed-Idriss, SPT-based）\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+  p+='【輸入條件】\n';
+  p+='  z = '+f2(z)+' m\n';
+  p+='  zw = '+f2(zw)+' m\n';
+  p+='  γ_above = '+f2(gammaAbove)+' kN/m³\n';
+  p+='  γ_below = '+f2(gammaBelow)+' kN/m³\n';
+  p+='  amax/g = '+f3(amax)+'\n';
+  p+='  N_measured = '+f2(nMeasured)+' blows/ft\n';
+  p+='  Pa = '+f2(pa)+' kPa（固定常數）\n';
+  p+='  Mw = '+f2(mw)+'\n';
+  p+='  γw = '+f2(gammaW)+' kN/m³（固定常數）\n';
+  p+='  CE = CB = CR = CS = 1.0（假設標準操作條件，實務應依現場設備修正）\n\n';
+
+  p+='【1】總覆土應力 σv\n';
+  if(z<=zw){
+    p+='  z ≤ zw，因此 σv = γ_above × z = '+f2(gammaAbove)+' × '+f2(z)+' = '+f2(sigmaV)+' kPa\n\n';
+  }else{
+    p+='  z > zw，因此 σv = γ_above × zw + γ_below × (z − zw)\n';
+    p+='     = '+f2(gammaAbove)+' × '+f2(zw)+' + '+f2(gammaBelow)+' × ('+f2(z)+' − '+f2(zw)+')\n';
+    p+='     = '+f2(sigmaV)+' kPa\n\n';
+  }
+
+  p+='【2】有效覆土應力 σv\'\n';
+  if(z>zw){
+    p+='  u = γw × (z − zw) = '+f2(gammaW)+' × ('+f2(z)+' − '+f2(zw)+') = '+f2(u)+' kPa\n';
+  }else{
+    p+='  z ≤ zw，因此 u = 0 kPa\n';
+  }
+  p+='  σv\' = σv − u = '+f2(sigmaV)+' − '+f2(u)+' = '+f2(sigmaVe)+' kPa\n\n';
+
+  p+='【3】應力折減係數 rd\n';
+  if(rd!==null){
+    p+='  採用 '+rdFormula+'\n';
+    p+='  rd = '+f4(rd)+' （適用深度範圍內）\n\n';
+  }else{
+    p+='  z = '+f2(z)+' m > 23 m，超出簡化公式適用深度，應採進階分析。\n\n';
+  }
+
+  p+='【4】循環應力比 CSR\n';
+  if(csr!==null){
+    p+='  CSR = 0.65 × (amax/g) × (σv/σv\') × rd\n';
+    p+='      = 0.65 × '+f3(amax)+' × ('+f2(sigmaV)+' / '+f2(sigmaVe)+') × '+f4(rd)+'\n';
+    p+='      = '+f4(csr)+'\n\n';
+  }else{
+    p+='  因 rd 或 σv\' 無效，CSR 無法計算。\n\n';
+  }
+
+  p+='【5】SPT 修正\n';
+  if(cn!==null){
+    p+='  Cn(原始) = sqrt(Pa / σv\') = sqrt('+f2(pa)+' / '+f2(sigmaVe)+') = '+f4(cnRaw)+'\n';
+    p+='  Cn = min('+f4(cnRaw)+', 1.7) = '+f4(cn)+'\n';
+    p+='  N1_60 = Cn × N_measured × CE × CB × CR × CS\n';
+    p+='       = '+f4(cn)+' × '+f2(nMeasured)+' × 1.0 × 1.0 × 1.0 × 1.0\n';
+    p+='       = '+f3(n160)+'\n\n';
+  }else{
+    p+='  因 σv\' 無效，Cn 與 N1_60 無法計算。\n\n';
+  }
+
+  p+='【6】CRR7.5（Seed et al. 1985 簡化公式，適用 N1_60 < 30）\n';
+  if(denseLayer){
+    p+='  N1_60 = '+f3(n160)+' ≥ 30\n';
+    p+='  依簡化法判定為不液化（緻密土層），不代入 CRR7.5 公式。\n\n';
+  }else if(crr75!==null){
+    p+='  CRR7.5 = 1/(34−N1_60) + N1_60/135 + 50/(10×N1_60+45)^2 − 1/200\n';
+    p+='         = 1/(34−'+f3(n160)+') + '+f3(n160)+'/135 + 50/(10×'+f3(n160)+'+45)^2 − 0.005\n';
+    p+='         = '+f4(crr75)+'\n\n';
+  }else{
+    p+='  N1_60 無法建立，故 CRR7.5 無法計算。\n\n';
+  }
+
+  p+='【7】地震規模修正因子 MSF\n';
+  p+='  MSF = (Mw / 7.5)^(-2.56) = ('+f2(mw)+' / 7.5)^(-2.56) = '+f4(msf)+'\n';
+  p+='  備註：此為 Idriss (1999) 常用公式之一，不同文獻略有差異。\n\n';
+
+  p+='【8】修正後 CRR\n';
+  if(denseLayer){
+    p+='  因 N1_60 ≥ 30，修正後 CRR 視為足夠大。\n\n';
+  }else if(crr!==null){
+    p+='  CRR = CRR7.5 × MSF = '+f4(crr75)+' × '+f4(msf)+' = '+f4(crr)+'\n\n';
+  }else{
+    p+='  CRR 無法計算。\n\n';
+  }
+
+  p+='【9】液化安全係數 FS_liq\n';
+  if(denseLayer){
+    p+='  N1_60 ≥ 30，依本簡化法視為不液化，FS 判定為足夠大，結果 OK。\n\n';
+  }else if(fs!==null){
+    p+='  FS_liq = CRR / CSR = '+f4(crr)+' / '+f4(csr)+' = '+f3(fs)+'\n';
+    p+='  判定：'+(fsOk?'FS_liq ≥ 1.2，OK（不液化）':'FS_liq < 1.2，NG（可能液化）')+'\n\n';
+  }else{
+    p+='  FS_liq 無法計算。\n\n';
+  }
+
+  if(allWarnings.length){
+    p+='【警告 / 限制】\n';
+    allWarnings.forEach(function(msg){ p+='  - '+msg+'\n'; });
+    p+='\n';
+  }
+
+  p+='【工具限制】\n';
+  p+='  本工具僅為簡化篩選評估（simplified screening level），未考慮土壤細粒料含量修正、非塑性粉土判定、多層土壤逐層評估、地表下陷量估算。\n';
+  p+='  正式工程判斷應由大地工程技師依詳細地質調查資料進行完整分析，並參考建築物耐震設計規範與地質調查報告。\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+
+  document.getElementById('sla-proc-text').textContent=p;
+  document.getElementById('sla-proc').style.display='';
+  if(window.innerWidth<768){var b=document.getElementById('mobTab-sla-r');if(b)switchMobTab('sla-r',b);}
+}
+
+if(!document.getElementById('pj-date').value){
+  document.getElementById('pj-date').value=new Date().toISOString().slice(0,10);
+}
+</script>
+<script>
+window.jrhDocMeta={
+ "doc": "土壤液化評估計算書",
+ "codes": [
+  "Seed, H.B. and Idriss, I.M. (1971), Simplified Procedure for Evaluating Soil Liquefaction Potential",
+  "Youd, T.L. et al. (2001), Liquefaction Resistance of Soils: Summary Report from the 1996 NCEER and 1998 NCEER/NSF Workshops on Evaluation of Liquefaction Resistance of Soils",
+  "Idriss, I.M. (1999) magnitude scaling factor formulation"
+ ],
+ "notes": [
+  "本工具採簡化 Seed-Idriss 法之 SPT 基準篩選程序，屬初步液化潛能評估，不得取代正式地工分析與技師專業判釋。",
+  "未考慮 fines content correction、非塑性粉土判定、分層土壤逐層整合評估、地表沉陷量與側向位移等效應。",
+  "設計地表加速度 amax/g 應由使用者依當地耐震設計規範查取；本工具不預設特定地區震區係數。",
+  "rd 簡化公式僅適用於約 23 m 以內深度；超出此範圍應採進階分析方法。",
+  "本計算書應經專業技師簽證後，始得作為正式送審文件."
+ ]
+};
+</script>
+</body>
+</html>
