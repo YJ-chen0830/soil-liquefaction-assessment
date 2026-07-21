@@ -311,6 +311,10 @@ function calcSLA(){
   document.getElementById('sla-result').innerHTML=resultHtml;
   document.getElementById('sla-warning').innerHTML=warningHtml;
 
+  if(window.JRH && JRH.saveOutput && fs!==null){
+    JRH.saveOutput({FS_liq:(fs===Infinity?null:fs), denseLayer:denseLayer, z:v('sla-z')});
+  }
+
   var p='';
   p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
   p+='  土壤液化評估計算過程（Simplified Seed-Idriss, SPT-based）\n';
